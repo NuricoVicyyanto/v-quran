@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "V-Quran",
+    "slug": "v-quran",
+    "version": "1.0.0",
+    "description": "Al-Qur'an digital Bahasa Indonesia dengan teks Arab, terjemahan Kemenag, dan murottal.",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "vquran",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F2F2F7",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vquran.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.vquran.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#31304D",
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "monochromeImage": "./assets/images/monochrome-icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#31304D",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 140
+        }
+      ],
+      "expo-audio",
+      "expo-asset",
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

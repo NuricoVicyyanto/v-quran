@@ -1,88 +1,92 @@
 # V-Quran
 
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+Aplikasi Al-Qur'an digital Bahasa Indonesia untuk Android & iOS, dibangun dengan **Expo SDK 58**, **React Native 0.88**, **Expo Router**, dan **TypeScript**. Seluruh teks Arab dan terjemahan (data Kemenag RI) sudah dibundel dan tersedia offline.
 
-This repository contains the code for the **V-Quran** project. It is a web application designed to provide users with access to the Quran's verses through a user-friendly interface. The application is built using **HTML**, **CSS**, **JavaScript**, and **Bootstrap**, ensuring a dynamic and responsive experience for users.
+## Fitur
 
-## Features
+- **114 surah & 6.236 ayat** — teks Arab (font LPMQ) dan terjemahan Kemenag RI.
+- **Pencarian global** — cari terjemahan ayat atau nama/arti surah tanpa koneksi.
+- **Penanda bacaan** — posisi terakhir dibaca otomatis tersimpan dan muncul di beranda.
+- **Ayat tersimpan** — simpan ayat favorit, salin, dan bagikan.
+- **Murottal** — streaming audio per ayat (Mishary Alafasy, Abdul Basit, Al-Husary, Al-Minshawi) dengan lanjut otomatis ke ayat berikutnya.
+- **Nyaman dibaca** — tema terang/gelap/sistem, ukuran teks Arab yang bisa diatur, dan opsi menyembunyikan terjemahan.
+- **Sepenuhnya offline** untuk teks; hanya audio yang membutuhkan internet.
 
-- **Responsive Design**: Built with Bootstrap and responsive design techniques to ensure compatibility across all devices.
-- **Quran Verse Access**: Allows users to browse through the Quran's verses.
-- **Search Functionality**: Enables users to search for specific verses or surahs.
-- **Verse Translation**: Provides translations for each verse.
-- **User-Friendly Interface**: A clear and intuitive interface for easy navigation and quick access to Quranic content.
-- **Light/Dark Mode**: Option to toggle between light and dark themes for comfortable reading.
+## Penyimpanan data
 
-## Installation
+- **SQLite** (`expo-sqlite`) — bookmark, posisi bacaan per surah, dan riwayat baca.
+- **AsyncStorage** — preferensi tampilan (tema, ukuran teks, qari).
+- Data lama dari versi AsyncStorage dimigrasikan otomatis saat pertama dibuka.
 
-To get started with this project, follow the steps below to run it locally on your machine:
+## Menjalankan
 
-1. Clone this repository:
-    ```bash
-    git clone https://github.com/NuricoVicyyanto/v-quran.git
-    ```
+Prasyarat: Node.js 20+ dan aplikasi **Expo Go** di ponsel (Android/iOS), atau emulator/simulator.
 
-2. Navigate to the project folder:
-    ```bash
-    cd v-quran
-    ```
+```bash
+npm install
+npx expo start
+```
 
-3. Open the `index.html` file in your preferred browser to run the application.
+Pindai QR code dengan Expo Go, atau tekan `a` untuk emulator Android / `i` untuk iOS Simulator. Untuk versi web:
 
-Alternatively, you can serve it locally using a local server (optional):
-- If you have Python installed, you can run the following command:
-    ```bash
-    python -m http.server
-    ```
-    This will start a local server, and you can open `http://localhost:8000` to view the project.
+```bash
+npx expo start --web
+```
 
-## Usage
+## Build aplikasi
 
-Once you've opened the project in your browser, you can interact with the Quran browsing system. Here are some of the key interactions:
+Gunakan EAS Build (tanpa perlu Android Studio/Xcode). Konfigurasi profil build sudah tersedia di [`eas.json`](./eas.json).
 
-- **Browse Verses**: Explore different verses and Surahs from the Quran.
-- **Search for Verses**: Use the search bar to find specific verses or topics.
-- **Toggle Themes**: Switch between light and dark mode for better readability.
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview     # APK untuk dicoba
+npx eas-cli@latest build --platform android --profile production  # AAB untuk Play Store
+npx eas-cli@latest build --platform ios --profile production      # butuh akun Apple Developer
+```
 
-## Technologies Used
+Ikuti panduan [Expo Build](https://docs.expo.dev/build/introduction/) untuk konfigurasi akun dan kredensial.
 
-- **HTML**: For structuring the content of the web application.
-- **CSS**: For styling and layout design, ensuring a visually appealing and responsive UI.
-- **JavaScript**: For adding interactivity, such as the search functionality and theme toggle.
-- **Bootstrap**: For building a responsive and mobile-friendly layout quickly.
+## Struktur proyek
 
-## Resources for Learning Web Development
+```
+.
+├── src/
+│   ├── app/                 # rute Expo Router
+│   │   ├── (tabs)/          # Surah, Cari, Tersimpan, Setelan
+│   │   └── surah/[id].tsx   # halaman baca surah
+│   ├── components/          # komponen UI (kartu ayat, daftar surah, dll.)
+│   ├── constants/           # tema, daftar qari, util teks
+│   ├── contexts/            # pengaturan, bookmark, last-read, toast
+│   ├── data/                # tipe data + registry surah
+│   └── db/                  # skema SQLite + repository
+├── assets/
+│   ├── data/                # data surah & indeks pencarian (offline)
+│   ├── fonts/LPMQ.ttf       # font Arab mushaf
+│   └── images/              # ikon & splash
+└── scripts/
+    └── generate-icons.mjs   # regenerasi ikon aplikasi
+```
 
-If you're new to web development or want to improve your skills, here are some helpful resources:
+### Regenerasi ikon
 
-- [HTML Documentation](https://developer.mozilla.org/en-US/docs/Web/HTML)
-- [CSS Documentation](https://developer.mozilla.org/en-US/docs/Web/CSS)
-- [JavaScript Documentation](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-- [Bootstrap Documentation](https://getbootstrap.com/)
+```bash
+npm run icons:build
+```
 
-## Contributing
+## Pemeriksaan kualitas
 
-If you would like to contribute to this project, follow these steps:
+```bash
+npm run typecheck
+npm run lint
+npx expo-doctor
+```
 
-1. Fork this repository
-2. Create a new branch (`git checkout -b new-feature`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin new-feature`)
-5. Create a pull request
+## Kredit
 
-We welcome contributions to improve the V-Quran project, whether it's bug fixes, adding new features, or enhancing the user interface.
+- Teks Arab & terjemahan: Kementerian Agama RI, melalui [Al-Quran-JSON-Indonesia-Kemenag](https://github.com/iqbalsyamhad/Al-Quran-JSON-Indonesia-Kemenag).
+- Audio murottal: [everyayah.com](https://everyayah.com).
+- Font Arab: LPMQ (Lajnah Pentashihan Mushaf Al-Qur'an).
 
-## FAQ
+## Lisensi
 
-### How do I deploy this project to a live server?
-To deploy this project to a live server, you can use services like [Netlify](https://www.netlify.com/), [Vercel](https://vercel.com/), or [GitHub Pages](https://pages.github.com/) for hosting static web applications built with HTML, CSS, and JavaScript.
-
-### Can I customize the Quran content or translations?
-Yes, you can customize the Quran content and translations by modifying the data files or integrating an external API for fetching the Quranic content dynamically.
-
-### Is there a backend for this application?
-Currently, V-Quran is a front-end application that does not require a backend. If you want to add more dynamic features, such as user accounts or live data, you can implement a backend using your preferred stack.
-
-## License
-
-This project is licensed under the [MIT](LICENSE) License.
+MIT — mengikuti lisensi proyek V-Quran.

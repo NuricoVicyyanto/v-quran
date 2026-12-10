@@ -1,10 +1,12 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { IosSwitch } from '@/components/ios-switch';
 import { LargeTitle } from '@/components/large-title';
+import { MiniScrollbar } from '@/components/mini-scrollbar';
 import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { Separator } from '@/components/separator';
@@ -16,15 +18,20 @@ import {
   typography,
   type ThemeMode,
 } from '@/constants/theme';
-import { RECITERS } from '@/constants/quran';
 import { useLibrary } from '@/contexts/library-context';
 import { useSettings } from '@/contexts/settings-context';
 import { useToast } from '@/contexts/toast-context';
+import { useMiniScrollbar } from '@/hooks/use-mini-scrollbar';
 
-const THEMES: { value: ThemeMode; label: string }[] = [
-  { value: 'system', label: 'Sistem' },
-  { value: 'light', label: 'Terang' },
-  { value: 'dark', label: 'Gelap' },
+const THEMES: {
+  value: ThemeMode;
+  label: string;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+}[] = [
+  { value: 'system', label: 'Sistem', icon: 'contrast-outline' },
+  { value: 'light', label: 'Terang', icon: 'sunny-outline' },
+  { value: 'cozy', label: 'Nyaman', icon: 'leaf-outline' },
+  { value: 'dark', label: 'Gelap', icon: 'moon-outline' },
 ];
 
 export default function SettingsScreen() {
@@ -38,11 +45,21 @@ export default function SettingsScreen() {
     decreaseArabicSize,
     showTranslation,
     setShowTranslation,
-    reciterId,
-    setReciterId,
   } = useSettings();
   const { resetLibrary } = useLibrary();
   const { showToast } = useToast();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollToOffset = useCallback((offset: number) => {
+    scrollRef.current?.scrollTo({ y: offset, animated: false });
+  }, []);
+  const {
+    scrollY,
+    contentHeight,
+    viewportHeight,
+    onScroll,
+    onContentSizeChange,
+    onLayout,
+  } = useMiniScrollbar();
 
   const version = Constants.expoConfig?.version ?? '1.0.0';
   const selectedBackground = isDark ? '#636366' : '#FFFFFF';
@@ -68,12 +85,20 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <LargeTitle>Setelan</LargeTitle>
+      <View style={styles.flex}>
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          onScroll={onScroll}
+          onContentSizeChange={onContentSizeChange}
+          onLayout={onLayout}
+          scrollEventThrottle={16}>
+        <LargeTitle>Pengaturan</LargeTitle>
 
         <SectionHeader title="Tampilan" />
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <View style={styles.row}>
+          <View style={styles.themeRow}>
             <Text style={[styles.label, { color: colors.text }]}>Tema</Text>
             <View style={[styles.segment, { backgroundColor: colors.surfaceMuted }]}>
               {THEMES.map((theme) => {
@@ -89,6 +114,11 @@ export default function SettingsScreen() {
                       selected && styles.segmentSelected,
                       selected && { backgroundColor: selectedBackground },
                     ]}>
+                    <Ionicons
+                      name={theme.icon}
+                      size={15}
+                      color={selected ? colors.primary : colors.textMuted}
+                    />
                     <Text
                       style={[
                         styles.segmentText,
@@ -153,34 +183,6 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <SectionHeader title="Murottal" />
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          {RECITERS.map((reciter, index) => {
-            const selected = reciterId === reciter.id;
-            return (
-              <View key={reciter.id}>
-                {index > 0 ? <Separator inset={spacing.lg} /> : null}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    void Haptics.selectionAsync();
-                    setReciterId(reciter.id);
-                  }}
-                  style={({ pressed }) => [
-                    styles.row,
-                    { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' },
-                  ]}>
-                  <Text style={[styles.label, { color: colors.text }]}>{reciter.name}</Text>
-                  {selected ? (
-                    <Ionicons name="checkmark" size={20} color={colors.primary} />
-                  ) : null}
-                </Pressable>
-              </View>
-            );
-          })}
-        </View>
-
         <SectionHeader title="Data" />
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
           <Pressable
@@ -202,15 +204,23 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <Text style={[styles.footer, { color: colors.textMuted }]}>
-          Kemenag RI · everyayah.com
-        </Text>
-      </ScrollView>
+        <Text style={[styles.ornament, { color: colors.gold }]}>✦</Text>
+        </ScrollView>
+        <MiniScrollbar
+          scrollY={scrollY}
+          contentHeight={contentHeight}
+          viewportHeight={viewportHeight}
+          onScrollTo={scrollToOffset}
+        />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   content: {
     paddingBottom: spacing.xxxl,
   },
@@ -241,14 +251,22 @@ const styles = StyleSheet.create({
   value: {
     fontSize: typography.body - 1,
   },
+  themeRow: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm + 2,
+    gap: spacing.sm,
+  },
   segment: {
     flexDirection: 'row',
     borderRadius: radius.sm + 1,
     padding: 2,
   },
   segmentItem: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: 4,
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingVertical: 6,
     borderRadius: radius.sm - 1,
   },
   segmentSelected: {
@@ -259,7 +277,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   segmentText: {
-    fontSize: typography.footnote,
+    fontSize: 11,
     fontWeight: '500',
   },
   stepper: {
@@ -284,9 +302,10 @@ const styles = StyleSheet.create({
     fontSize: typography.footnote,
     fontVariant: ['tabular-nums'],
   },
-  footer: {
+  ornament: {
     textAlign: 'center',
-    fontSize: typography.caption,
+    fontSize: 13,
     marginTop: spacing.xl,
+    marginBottom: spacing.sm,
   },
 });

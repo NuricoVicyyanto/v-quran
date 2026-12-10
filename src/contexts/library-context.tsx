@@ -6,10 +6,12 @@ import {
   clearLibrary,
   deleteAllBookmarks,
   deleteBookmark,
+  deleteBookmarks,
   getLastRead,
   insertBookmark,
   insertReadingHistory,
   listBookmarks,
+  listReadingProgress,
   upsertReadingProgress,
   type Bookmark,
   type LastRead,
@@ -21,9 +23,11 @@ type LibraryContextValue = {
   hydrated: boolean;
   bookmarks: Bookmark[];
   lastRead: LastRead | null;
+  progressBySurah: Record<number, LastRead>;
   isBookmarked: (surahId: number, ayahNumber: number) => boolean;
   toggleBookmark: (bookmark: Omit<Bookmark, 'createdAt'>) => Promise<boolean>;
   removeBookmark: (surahId: number, ayahNumber: number) => Promise<void>;
+  removeBookmarks: (items: { surahId: number; ayahNumber: number }[]) => Promise<void>;
   clearBookmarks: () => Promise<void>;
   saveLastRead: (lastRead: Omit<LastRead, 'updatedAt'>) => Promise<void>;
   recordReadingSession: (entry: Omit<LastRead, 'updatedAt'>) => Promise<void>;
@@ -35,6 +39,7 @@ const LibraryContext = createContext<LibraryContextValue | null>(null);
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
+  const [progressBySurah, setProgressBySurah] = useState<Record<number, LastRead>>({});
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -43,13 +48,17 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         const db = await getDatabase();
-        const [storedBookmarks, storedLastRead] = await Promise.all([
+        const [storedBookmarks, storedLastRead, storedProgress] = await Promise.all([
           listBookmarks(db),
           getLastRead(db),
+          listReadingProgress(db),
         ]);
         if (!active) return;
         setBookmarks(storedBookmarks);
         setLastRead(storedLastRead);
+        setProgressBySurah(
+          Object.fromEntries(storedProgress.map((progress) => [progress.surahId, progress])),
+        );
       } catch (error) {
         console.warn('Gagal membuka database bacaan.', error);
       } finally {
@@ -137,9 +146,28 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const removeBookmarks = useCallback(
+    async (items: { surahId: number; ayahNumber: number }[]) => {
+      if (!items.length) return;
+
+      try {
+        const db = await getDatabase();
+        await deleteBookmarks(db, items);
+        const keys = new Set(items.map((item) => `${item.surahId}:${item.ayahNumber}`));
+        setBookmarks((current) =>
+          current.filter((bookmark) => !keys.has(`${bookmark.surahId}:${bookmark.ayahNumber}`)),
+        );
+      } catch (error) {
+        console.warn('Gagal menghapus bookmark.', error);
+      }
+    },
+    [],
+  );
+
   const saveLastRead = useCallback(async (input: Omit<LastRead, 'updatedAt'>) => {
     const lastReadEntry: LastRead = { ...input, updatedAt: Date.now() };
     setLastRead(lastReadEntry);
+    setProgressBySurah((current) => ({ ...current, [lastReadEntry.surahId]: lastReadEntry }));
 
     try {
       const db = await getDatabase();
@@ -164,6 +192,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       await clearLibrary(db);
       setBookmarks([]);
       setLastRead(null);
+      setProgressBySurah({});
     } catch (error) {
       console.warn('Gagal menghapus data bacaan.', error);
     }
@@ -174,9 +203,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       hydrated,
       bookmarks,
       lastRead,
+      progressBySurah,
       isBookmarked,
       toggleBookmark,
       removeBookmark,
+      removeBookmarks,
       clearBookmarks,
       saveLastRead,
       recordReadingSession,
@@ -186,9 +217,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       hydrated,
       bookmarks,
       lastRead,
+      progressBySurah,
       isBookmarked,
       toggleBookmark,
       removeBookmark,
+      removeBookmarks,
       clearBookmarks,
       saveLastRead,
       recordReadingSession,

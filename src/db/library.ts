@@ -80,6 +80,14 @@ export async function getLastRead(db: SQLiteDatabase): Promise<LastRead | null> 
   return row ? mapLastRead(row) : null;
 }
 
+export async function listReadingProgress(db: SQLiteDatabase): Promise<LastRead[]> {
+  const rows = await db.getAllAsync<ProgressRow>(
+    `SELECT surah_id, surah_name, ayah_number, ayah_count, updated_at
+     FROM reading_progress`,
+  );
+  return rows.map(mapLastRead);
+}
+
 export async function listReadingHistory(
   db: SQLiteDatabase,
   limit = 100,
@@ -124,6 +132,23 @@ export async function deleteBookmark(db: SQLiteDatabase, surahId: number, ayahNu
 
 export async function deleteAllBookmarks(db: SQLiteDatabase) {
   await db.runAsync('DELETE FROM bookmarks');
+}
+
+export async function deleteBookmarks(
+  db: SQLiteDatabase,
+  items: { surahId: number; ayahNumber: number }[],
+) {
+  if (!items.length) return;
+
+  await db.withTransactionAsync(async () => {
+    for (const item of items) {
+      await db.runAsync(
+        'DELETE FROM bookmarks WHERE surah_id = ? AND ayah_number = ?',
+        item.surahId,
+        item.ayahNumber,
+      );
+    }
+  });
 }
 
 export async function upsertReadingProgress(db: SQLiteDatabase, progress: LastRead) {

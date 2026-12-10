@@ -1,23 +1,23 @@
 {
   "expo": {
-    "name": "V-Quran",
-    "slug": "v-quran",
+    "name": "Al-Qur’an",
+    "slug": "al-quran",
     "version": "1.0.0",
-    "description": "Al-Qur'an digital Bahasa Indonesia dengan teks Arab, terjemahan Kemenag, dan murottal.",
-    "orientation": "portrait",
+    "description": "Al-Qur’an digital Bahasa Indonesia dengan teks Arab dan terjemahan Kemenag.",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "vquran",
+    "scheme": "alquran",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F2F2F7",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.vquran.app",
+      "bundleIdentifier": "com.alquran.app",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.vquran.app",
+      "package": "com.alquran.app",
       "adaptiveIcon": {
         "backgroundColor": "#31304D",
         "foregroundImage": "./assets/images/adaptive-icon.png",
@@ -47,8 +47,6 @@
           "imageWidth": 140
         }
       ],
-      "expo-audio",
-      "expo-asset",
       "expo-sqlite"
     ],
     "experiments": {

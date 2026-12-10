@@ -1,5 +1,5 @@
 /**
- * Generates the V-Quran app icons and splash emblem with no external deps.
+ * Generates the Al-Qur'an app icons and splash emblem with no external deps.
  * Run: node scripts/generate-icons.mjs
  */
 import fs from 'node:fs';

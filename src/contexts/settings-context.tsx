@@ -11,7 +11,6 @@ import {
   type AppColors,
   type ThemeMode,
 } from '@/constants/theme';
-import { DEFAULT_RECITER } from '@/constants/quran';
 
 const STORAGE_KEY = 'vquran.settings.v1';
 
@@ -19,7 +18,6 @@ type StoredSettings = {
   themeMode: ThemeMode;
   arabicSize: number;
   showTranslation: boolean;
-  reciterId: string;
 };
 
 type SettingsContextValue = StoredSettings & {
@@ -30,7 +28,6 @@ type SettingsContextValue = StoredSettings & {
   increaseArabicSize: () => void;
   decreaseArabicSize: () => void;
   setShowTranslation: (show: boolean) => void;
-  setReciterId: (id: string) => void;
 };
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -39,7 +36,6 @@ const DEFAULT_SETTINGS: StoredSettings = {
   themeMode: 'system',
   arabicSize: ARABIC_SIZE_DEFAULT,
   showTranslation: true,
-  reciterId: DEFAULT_RECITER,
 };
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
@@ -58,7 +54,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           const stored = JSON.parse(raw) as Partial<StoredSettings>;
           setSettings({
             themeMode:
-              stored.themeMode === 'light' || stored.themeMode === 'dark'
+              stored.themeMode === 'light' ||
+              stored.themeMode === 'cozy' ||
+              stored.themeMode === 'dark'
                 ? stored.themeMode
                 : 'system',
             arabicSize:
@@ -69,7 +67,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
               typeof stored.showTranslation === 'boolean'
                 ? stored.showTranslation
                 : DEFAULT_SETTINGS.showTranslation,
-            reciterId: stored.reciterId ?? DEFAULT_SETTINGS.reciterId,
           });
         } catch {
           // Ignore corrupted storage and keep the defaults.
@@ -113,12 +110,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((current) => ({ ...current, showTranslation }));
   }, []);
 
-  const setReciterId = useCallback((reciterId: string) => {
-    setSettings((current) => ({ ...current, reciterId }));
-  }, []);
-
-  const isDark = settings.themeMode === 'dark' || (settings.themeMode === 'system' && systemScheme === 'dark');
-  const colors = palettes[isDark ? 'dark' : 'light'];
+  const resolvedTheme =
+    settings.themeMode === 'cozy'
+      ? 'cozy'
+      : settings.themeMode === 'dark' ||
+          (settings.themeMode === 'system' && systemScheme === 'dark')
+        ? 'dark'
+        : 'light';
+  const isDark = resolvedTheme === 'dark';
+  const colors = palettes[resolvedTheme];
 
   const value = useMemo<SettingsContextValue>(
     () => ({
@@ -130,7 +130,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       increaseArabicSize,
       decreaseArabicSize,
       setShowTranslation,
-      setReciterId,
     }),
     [
       settings,
@@ -141,7 +140,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       increaseArabicSize,
       decreaseArabicSize,
       setShowTranslation,
-      setReciterId,
     ],
   );
 

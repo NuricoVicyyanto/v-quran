@@ -1,28 +1,3 @@
-export type Reciter = {  id: string;
-  name: string;
-  folder: string;
-};
-
-export const RECITERS: Reciter[] = [
-  { id: 'alafasy', name: 'Mishary Rashid Alafasy', folder: 'Alafasy_128kbps' },
-  { id: 'abdulbasit', name: 'Abdul Basit Murattal', folder: 'Abdul_Basit_Murattal_192kbps' },
-  { id: 'husary', name: 'Mahmoud Khalil Al-Husary', folder: 'Husary_128kbps' },
-  { id: 'minshawi', name: 'Muhammad Al-Minshawi', folder: 'Minshawy_Murattal_128kbps' },
-];
-
-export const DEFAULT_RECITER = RECITERS[0].id;
-
-export function getReciter(id: string): Reciter {
-  return RECITERS.find((reciter) => reciter.id === id) ?? RECITERS[0];
-}
-
-export function getAudioUrl(surahId: number, ayahNumber: number, reciterId: string): string {
-  const reciter = getReciter(reciterId);
-  const surah = String(surahId).padStart(3, '0');
-  const ayah = String(ayahNumber).padStart(3, '0');
-  return `https://everyayah.com/data/${reciter.folder}/${surah}${ayah}.mp3`;
-}
-
 export type HighlightPart = {
   text: string;
   match: boolean;
@@ -51,4 +26,13 @@ export function splitHighlight(text: string, query: string): HighlightPart[] {
   }
 
   return parts.length ? parts : [{ text, match: false }];
+}
+
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+export function toArabicNumber(value: number): string {
+  return String(value)
+    .split('')
+    .map((digit) => ARABIC_DIGITS[Number(digit)] ?? digit)
+    .join('');
 }

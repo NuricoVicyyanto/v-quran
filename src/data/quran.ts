@@ -48,6 +48,10 @@ export function getSurah(id: number): SurahContent | undefined {
   return content;
 }
 
+export function isSurahCached(id: number): boolean {
+  return contentCache.has(id);
+}
+
 export function getSurahMeta(id: number): Surah | undefined {
   return surahs.find((surah) => surah.id === id);
 }
@@ -100,10 +104,4 @@ export function searchSurahs(query: string): Surah[] {
       surah.arabicName.includes(query.trim()) ||
       String(surah.id) === needle,
   );
-}
-
-export function getJuzRange(content: SurahContent): { start: number | null; end: number | null } {
-  const juzs = content.ayahs.map((ayah) => ayah.juz).filter((juz): juz is number => juz != null);
-  if (!juzs.length) return { start: null, end: null };
-  return { start: Math.min(...juzs), end: Math.max(...juzs) };
 }

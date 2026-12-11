@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { SectionHeader } from '@/components/section-header';
 import { Separator } from '@/components/separator';
 import {
+  ARABIC_FONT,
   ARABIC_SIZE_MAX,
   ARABIC_SIZE_MIN,
   radius,
@@ -134,9 +135,29 @@ export default function SettingsScreen() {
 
           <Separator inset={spacing.lg} />
 
-          <View style={styles.row}>
-            <Text style={[styles.label, { color: colors.text }]}>Teks Arab</Text>
-            <View style={styles.stepper}>
+          <View style={styles.fontBlock}>
+            <View style={styles.fontHeader}>
+              <Text style={[styles.label, { color: colors.text }]}>Teks Arab</Text>
+              <Text style={[styles.fontValue, { color: colors.textSecondary }]}>
+                {arabicSize}px
+              </Text>
+            </View>
+
+            <View style={[styles.arabicPreview, { backgroundColor: colors.surfaceMuted }]}>
+              <Text
+                style={[
+                  styles.arabicPreviewText,
+                  {
+                    color: colors.arabic,
+                    fontSize: arabicSize,
+                    lineHeight: arabicSize * 1.9,
+                  },
+                ]}>
+                بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+              </Text>
+            </View>
+
+            <View style={styles.fontControls}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Perkecil teks"
@@ -154,7 +175,26 @@ export default function SettingsScreen() {
                 ]}>
                 <Text style={[styles.stepText, { color: colors.text }]}>A−</Text>
               </Pressable>
-              <Text style={[styles.stepValue, { color: colors.textSecondary }]}>{arabicSize}</Text>
+
+              <View style={[styles.sizeTrack, { backgroundColor: colors.surfaceMuted }]}>
+                <View
+                  style={[
+                    styles.sizeFill,
+                    {
+                      backgroundColor: colors.primary,
+                      width: `${Math.max(
+                        3,
+                        Math.round(
+                          ((arabicSize - ARABIC_SIZE_MIN) /
+                            (ARABIC_SIZE_MAX - ARABIC_SIZE_MIN)) *
+                            100,
+                        ),
+                      )}%` as `${number}%`,
+                    },
+                  ]}
+                />
+              </View>
+
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Perbesar teks"
@@ -178,8 +218,24 @@ export default function SettingsScreen() {
           <Separator inset={spacing.lg} />
 
           <View style={styles.row}>
-            <Text style={[styles.label, { color: colors.text }]}>Terjemahan</Text>
-            <IosSwitch value={showTranslation} onValueChange={setShowTranslation} />
+            <View style={styles.rowLeft}>
+              <View style={[styles.rowIcon, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name="language-outline" size={17} color={colors.primary} />
+              </View>
+              <View>
+                <Text style={[styles.label, { color: colors.text }]}>Terjemahan</Text>
+                <Text style={[styles.rowSub, { color: colors.textMuted }]}>
+                  {showTranslation ? 'Aktif' : 'Nonaktif'}
+                </Text>
+              </View>
+            </View>
+            <IosSwitch
+              value={showTranslation}
+              onValueChange={(value) => {
+                void Haptics.selectionAsync();
+                setShowTranslation(value);
+              }}
+            />
           </View>
         </View>
 
@@ -189,10 +245,18 @@ export default function SettingsScreen() {
             accessibilityRole="button"
             onPress={reset}
             style={({ pressed }) => [
-              styles.centerRow,
+              styles.deleteRow,
               { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' },
             ]}>
-            <Text style={[styles.label, { color: colors.danger }]}>Hapus data bacaan</Text>
+            <View style={[styles.rowIcon, { backgroundColor: colors.dangerSoft }]}>
+              <Ionicons name="trash-outline" size={17} color={colors.danger} />
+            </View>
+            <View style={styles.deleteText}>
+              <Text style={[styles.label, { color: colors.danger }]}>Hapus data bacaan</Text>
+              <Text style={[styles.rowSub, { color: colors.textMuted }]}>
+                Bookmark & riwayat
+              </Text>
+            </View>
           </Pressable>
         </View>
 
@@ -238,11 +302,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
-  centerRow: {
+  rowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flex: 1,
+  },
+  rowIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+  },
+  rowSub: {
+    fontSize: typography.caption,
+    marginTop: 1,
+  },
+  deleteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 56,
     paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  deleteText: {
+    flex: 1,
   },
   label: {
     fontSize: typography.body - 1,
@@ -280,27 +366,60 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '500',
   },
-  stepper: {
+  fontBlock: {
+    paddingBottom: spacing.md,
+  },
+  fontHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+  },
+  fontValue: {
+    fontSize: typography.footnote,
+    fontVariant: ['tabular-nums'],
+  },
+  arabicPreview: {
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.sm,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+  },
+  arabicPreviewText: {
+    fontFamily: ARABIC_FONT,
+    textAlign: 'center',
+    writingDirection: 'rtl',
+  },
+  fontControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+  },
+  sizeTrack: {
+    flex: 1,
+    height: 4,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  sizeFill: {
+    height: 4,
+    borderRadius: 2,
   },
   stepButton: {
-    width: 30,
-    height: 28,
-    borderRadius: radius.sm - 1,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepText: {
     fontSize: typography.footnote,
     fontWeight: '600',
-  },
-  stepValue: {
-    minWidth: 22,
-    textAlign: 'center',
-    fontSize: typography.footnote,
-    fontVariant: ['tabular-nums'],
   },
   ornament: {
     textAlign: 'center',
